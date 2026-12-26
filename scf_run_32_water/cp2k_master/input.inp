@@ -1,28 +1,12 @@
 &GLOBAL
-  PRINT_LEVEL MEDIUM
-  PROJECT w32_hse06_admm
-  RUN_TYPE MD
+  PRINT_LEVEL LOW
+  PROJECT run
+  RUN_TYPE ENERGY
   SEED 2000
   &TIMINGS
     THRESHOLD 0.00001
   &END TIMINGS
 &END GLOBAL
-&MOTION
-  &MD
-    ENSEMBLE NVE
-    STEPS 2
-    TEMPERATURE 330
-    TIMESTEP 0.5
-  &END MD
-  &PRINT
-    &FORCES
-    &END FORCES
-    &RESTART OFF
-    &END RESTART
-    &RESTART_HISTORY OFF
-    &END RESTART_HISTORY
-  &END PRINT
-&END MOTION
 &FORCE_EVAL
   METHOD Quickstep
   &DFT
@@ -64,29 +48,28 @@
       &XC_FUNCTIONAL
         &PBE
           SCALE_C 1.0
-          SCALE_X 1.0
+          SCALE_X 0.75
         &END PBE
-        &XWPBE
-          OMEGA 0.11
-          SCALE_X -0.25
-          SCALE_X0 0.0
-        &END XWPBE
+        &PBE_HOLE_T_C_LR
+          CUTOFF_RADIUS 4.9
+          SCALE_X 0.25
+        &END PBE_HOLE_T_C_LR
       &END XC_FUNCTIONAL
       &HF
         FRACTION 0.25
         &INTERACTION_POTENTIAL
-          POTENTIAL_TYPE SHORTRANGE
-          OMEGA 0.11
+          POTENTIAL_TYPE TRUNCATED
+          CUTOFF_RADIUS 4.9
+          T_C_G_DATA t_c_g.dat
         &END INTERACTION_POTENTIAL
-        &MEMORY
-          EPS_STORAGE_SCALING 0.1
-          MAX_MEMORY 8000
-        &END MEMORY
-        &SCREENING
-          EPS_SCHWARZ 1.0E-7
-          EPS_SCHWARZ_FORCES 1.0E-6
-          SCREEN_ON_INITIAL_P FALSE
-        &END SCREENING
+        &RI_RS
+          &GRID_OPTIMIZATION
+            RS_AO_RATIO 16
+          &END GRID_OPTIMIZATION
+          &AUTO_RI
+            RI_AO_RATIO 4
+          &END AUTO_RI
+        &END RI_RS
       &END HF
     &END XC
   &END DFT
