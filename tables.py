@@ -15,9 +15,10 @@ for folder in sorted(glob.glob("finite_differences/*")):
     print(f"| {os.path.basename(folder)} | {len(differences)} | {max(differences):.1e} | {sum(differences):.1e} | {stress} |")
 
 if glob.glob("md_step_time/*"):
-    print("\nWall time of the third geometry of an MD run (s)\n")
-    print("| run | time (s) | potential energy of the three geometries (Ha) |")
-    print("|---|---|---|")
+    print("\nWall time of the third geometry of an MD run and memory per node (16 MPI ranks times the largest peak memory of one rank)\n")
+    print("| run | time (s) | memory (GiB) | potential energy of the three geometries (Ha) |")
+    print("|---|---|---|---|")
     for folder in sorted(glob.glob("md_step_time/*")):
         rows = [line.split() for line in open(folder + "/run-1.ener") if not line.startswith("#")]
-        print(f"| {os.path.basename(folder)} | {float(rows[2][6]):.1f} | {', '.join(row[4] for row in rows[:3])} |")
+        peak = [int(line.split()[-1]) for line in gzip.open(folder + "/run.out.gz", "rt") if "MEMORY| Estimated peak process" in line][-1]
+        print(f"| {os.path.basename(folder)} | {float(rows[2][6]):.1f} | {16*peak/1024:.0f} | {', '.join(row[4] for row in rows[:3])} |")

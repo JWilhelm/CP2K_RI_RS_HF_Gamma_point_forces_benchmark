@@ -45,19 +45,19 @@ Finite differences against analytic forces and stress
 | fd_water2_all | 6 | 4.3e-07 | 1.4e-06 | 7.1e-08 |
 | fd_water3_all | 6 | 7.2e-07 | 1.7e-06 | 1.1e-07 |
 
-Wall time of the third geometry of an MD run (s)
+Wall time of the third geometry of an MD run and memory per node (16 MPI ranks times the largest peak memory of one rank)
 
-| run | time (s) | potential energy of the three geometries (Ha) |
-|---|---|---|
-| 32_H2O_HSE06_four_centre_integrals_admm | 27.8 | -551.479452040, -551.473998271, -551.463984407 |
-| 32_H2O_HSE06_ri_rs_in_admm_basis | 21.7 | -551.470726866, -551.465276808, -551.455276695 |
-| 32_H2O_PBE0_four_centre_integrals_admm | 12.3 | -551.474539850, -551.469100190, -551.459073198 |
-| 32_H2O_PBE0_ri_rs_in_admm_basis | 20.2 | -551.464917924, -551.459482778, -551.449481789 |
-| 64_H2O_HSE06_four_centre_integrals_admm | 56.4 | -1102.887348309, -1102.878033838, -1102.858894060 |
-| 64_H2O_HSE06_ri_rs_in_admm_basis | 80.0 | -1102.869125144, -1102.859827851, -1102.840732270 |
-| 64_H2O_PBE0_four_centre_integrals_admm | 31.6 | -1102.960704168, -1102.951361294, -1102.932177891 |
-| 64_H2O_PBE0_ri_rs_in_admm_basis | 74.3 | -1102.939810368, -1102.930500023, -1102.911397526 |
-| 64_Si_HSE06_four_centre_integrals_admm | 272.8 | -252.274520202, -252.274608445, -252.274582891 |
-| 64_Si_HSE06_ri_rs_in_admm_basis | 63.5 | -252.273812094, -252.273900286, -252.273874507 |
-| 64_Si_PBE0_four_centre_integrals_admm | 83.3 | -252.349906247, -252.349996789, -252.349972897 |
-| 64_Si_PBE0_ri_rs_in_admm_basis | 60.1 | -252.349483591, -252.349574257, -252.349551058 |
+| run | time (s) | memory (GiB) | potential energy of the three geometries (Ha) |
+|---|---|---|---|
+| 32_H2O_HSE06_four_centre_integrals_admm | 27.8 | 21 | -551.479452040, -551.473998271, -551.463984407 |
+| 32_H2O_HSE06_ri_rs_in_admm_basis | 21.7 | 18 | -551.470726866, -551.465276808, -551.455276695 |
+| 32_H2O_PBE0_four_centre_integrals_admm | 12.3 | 21 | -551.474539850, -551.469100190, -551.459073198 |
+| 32_H2O_PBE0_ri_rs_in_admm_basis | 20.2 | 18 | -551.464917924, -551.459482778, -551.449481789 |
+| 64_H2O_HSE06_four_centre_integrals_admm | 56.4 | 30 | -1102.887348309, -1102.878033838, -1102.858894060 |
+| 64_H2O_HSE06_ri_rs_in_admm_basis | 80.0 | 41 | -1102.869125144, -1102.859827851, -1102.840732270 |
+| 64_H2O_PBE0_four_centre_integrals_admm | 31.6 | 30 | -1102.960704168, -1102.951361294, -1102.932177891 |
+| 64_H2O_PBE0_ri_rs_in_admm_basis | 74.3 | 41 | -1102.939810368, -1102.930500023, -1102.911397526 |
+| 64_Si_HSE06_four_centre_integrals_admm | 272.8 | 50 | -252.274520202, -252.274608445, -252.274582891 |
+| 64_Si_HSE06_ri_rs_in_admm_basis | 63.5 | 20 | -252.273812094, -252.273900286, -252.273874507 |
+| 64_Si_PBE0_four_centre_integrals_admm | 83.3 | 52 | -252.349906247, -252.349996789, -252.349972897 |
+| 64_Si_PBE0_ri_rs_in_admm_basis | 60.1 | 21 | -252.349483591, -252.349574257, -252.349551058 |
