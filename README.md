@@ -5,12 +5,11 @@ Inputs and outputs for the CP2K pull request "RI-RS Hartree-Fock exchange at the
 - `finite_differences/`: `RUN_TYPE DEBUG`. CP2K computes the forces and the stress tensor analytically and from energies of displaced atoms and strained cells. `fd_32_water_*`: force on one O atom in 32 H₂O with PBE0 (RI-RS or four-centre integrals in the ADMM basis) and with PBE. Two of these runs stop at the end because CP2K demands a smaller difference than the plane-wave grid allows; with a cutoff of 1200 Ry instead of 500 Ry the largest difference falls from 1.5E-5 to 4E-6 Ha/bohr.
 - `nve_32_water/`: MD of 32 H₂O with PBE0 at constant energy, 200 steps of 0.5 fs, with RI-RS in the ADMM basis and with the standard four-centre integrals in the ADMM basis (HFX with ADMM).
 - `md_step_time/`: three geometries of an MD run on one node (AMD Turin, 192 cores, 24 MPI ranks with 8 threads), with RI-RS in the ADMM basis and with HFX and ADMM.
-- `set_up_time/`: set-up of RI-RS before the first SCF step (grid, RI-RS coefficients, interaction of the grid points) for 64 Si and 32 H₂O on one node (AMD Milan, 128 cores), current CP2K master and pull request.
-- `scf_run_32_water/`: a whole SCF run of 32 H₂O with PBE0 on 24 cores, current CP2K master and pull request.
+- `one_node_runs/`: current CP2K master and pull request on one node (AMD Milan, 128 cores): 216 Si with HSE06 (15 SCF steps, not converged), a whole SCF run of 32 H₂O with PBE0 and ADMM, and the set-up before the first SCF step for 64 Si and 32 H₂O (PBE0 with ADMM, one SCF step). `peak_memory_KiB.txt` is the largest peak memory of an MPI rank measured by Slurm (MaxRSS); the peak that CP2K prints misses short peaks.
 - `benchmark_set/`: all 58 tests of the RI-RS benchmark set (https://github.com/JWilhelm/CP2K_RI_RS_benchmark_set) with the current CP2K master and with the pull request; tables in `benchmark_set/RESULTS.md`, figure `benchmark_set/benchmark_set.png`. The sums of the times (6220 and 6207 s) and of the memory (4748 and 4741 GB) are nearly unchanged. Some results change slightly. The changed order of the three-centre integral contractions introduces rounding differences that can be amplified by the grid optimisation. With the same grid and AUTO_RI basis, all 21 Hartree-Fock tests that were compared agree within 1E-12 Ha (`benchmark_set/same_grid`); GW and RPA cannot be compared in this way. Differences of comparable magnitude also occur with the current CP2K master alone when the number of MPI ranks and threads changes. The largest change of a band gap, 0.05 eV for COHSEX of hBN, is in an unphysical empty state far below the valence band; there the other division of ranks and threads changes it by 0.01 eV.
 - `tables.py`: writes the tables below from the outputs.
 
-Builds: `set_up_time` and `scf_run_32_water` use the CP2K master of 26 December 2026, `benchmark_set` the CP2K master of 25 December 2026 (684e5c5) without and with an earlier state of the pull request. `set_up_time` contains the faster set-up of the last commit of the pull request; the runs with the pull request in the other folders were made before it. All 424 RI-RS regtests are correct with the pull request. User names, node names and paths in the outputs are replaced by placeholders. The basis sets and potentials are in the `data` folder of CP2K.
+Builds: `one_node_runs` uses the CP2K master of 26 December 2026 and the last commit of the pull request, `benchmark_set` the CP2K master of 25 December 2026 (684e5c5) without and with an earlier state of the pull request. The runs with the pull request in the other folders were made with earlier states of it as well. All 424 RI-RS regtests are correct with the pull request. User names, node names and paths in the outputs are replaced by placeholders. The basis sets and potentials are in the `data` folder of CP2K.
 
 ## Test systems of the finite differences
 
@@ -68,18 +67,15 @@ Wall time of the third geometry of an MD run and memory per node (24 MPI ranks t
 | 64_Si_PBE0_four_centre_integrals_admm | 39.5 | 62 | -252.349906247, -252.349996789, -252.349972897 |
 | 64_Si_PBE0_ri_rs_in_admm_basis | 17.8 | 28 | -252.349483580, -252.349574246, -252.349551048 |
 
-Set-up before the first SCF step, one node (128 cores), 16 MPI ranks with 8 threads
+Runs on one node (128 cores), 16 MPI ranks with 8 threads
 
-| run | set-up (s) | whole run (s) | largest peak memory of one rank (GiB) | total energy (Ha) |
-|---|---|---|---|---|
-| 32_H2O_cp2k_master | 9.7 | 11.4 | 0.98 | -522.61940611 |
-| 32_H2O_pull_request | 5.9 | 7.9 | 0.78 | -522.61940611 |
-| 64_Si_cp2k_master | 20.5 | 23.3 | 1.13 | -237.41420630 |
-| 64_Si_pull_request | 13.2 | 16.6 | 0.92 | -237.41420648 |
-
-SCF run of 32 H2O with PBE0 and ADMM, 8 MPI ranks with 3 threads
-
-| run | 36 exchange matrices (s) | whole run (s) | largest peak memory of one rank (GiB) | total energy (Ha) |
-|---|---|---|---|---|
-| cp2k_master | 55.4 | 142.1 | 1.00 | -551.46491791 |
-| pull_request | 23.5 | 101.8 | 0.89 | -551.46491792 |
+| run | set-up before the first SCF step (s) | all exchange matrices (s) | whole run (s) | largest peak memory of one rank (GiB) | total energy (Ha) |
+|---|---|---|---|---|---|
+| 216_Si_HSE06_15_SCF_steps_cp2k_master | 103.6 | 122.4 | 273.2 | 5.33 | -851.99577626 |
+| 216_Si_HSE06_15_SCF_steps_pull_request | 90.1 | 114.7 | 251.7 | 3.79 | -851.99577626 |
+| 32_H2O_PBE0_SCF_run_cp2k_master | 9.7 | 10.5 | 31.8 | 1.01 | -551.46491791 |
+| 32_H2O_PBE0_SCF_run_pull_request | 5.9 | 5.4 | 22.6 | 0.74 | -551.46491792 |
+| 32_H2O_set_up_cp2k_master | 9.8 | 0.8 | 11.5 | 0.93 | -522.61940611 |
+| 32_H2O_set_up_pull_request | 5.9 | 1.0 | 7.8 | 0.73 | -522.61940611 |
+| 64_Si_set_up_cp2k_master | 20.5 | 1.1 | 23.2 | 0.79 | -237.41420630 |
+| 64_Si_set_up_pull_request | 13.3 | 1.4 | 16.3 | 0.70 | -237.41420648 |

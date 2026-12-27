@@ -23,12 +23,12 @@ if glob.glob("md_step_time/*"):
         peak = [int(line.split()[-1]) for line in gzip.open(folder + "/run.out.gz", "rt") if "MEMORY| Estimated peak process" in line][-1]
         print(f"| {os.path.basename(folder)} | {float(rows[2][6]):.1f} | {24*peak/1024:.0f} | {', '.join(row[4] for row in rows[:3])} |")
 
-for title, folders, routine, name in (("Set-up before the first SCF step, one node (128 cores), 16 MPI ranks with 8 threads", "set_up_time/*", "setup_hfx_ri_rs_gamma", "set-up (s)"),
-                                      ("SCF run of 32 H2O with PBE0 and ADMM, 8 MPI ranks with 3 threads", "scf_run_32_water/*", "exchange_matrix_gamma", "36 exchange matrices (s)")):
-    print(f"\n{title}\n\n| run | {name} | whole run (s) | largest peak memory of one rank (GiB) | total energy (Ha) |\n|---|---|---|---|---|")
-    for folder in sorted(glob.glob(folders)):
-        lines = gzip.open(folder + "/run.out.gz", "rt").read().splitlines()
-        time = {key: [float(line.split()[-1]) for line in lines if re.match(rf" {key} +\d+ +[\d.]+ ", line)][-1] for key in (routine, "CP2K")}
-        peak = [int(line.split()[-1]) for line in lines if "MEMORY| Estimated peak process" in line][-1]
-        energy = [line.split()[-1] for line in lines if "ENERGY| Total FORCE_EVAL" in line][-1]
-        print(f"| {os.path.basename(folder)} | {time[routine]:.1f} | {time['CP2K']:.1f} | {peak/1024:.2f} | {float(energy):.8f} |")
+print("\nRuns on one node (128 cores), 16 MPI ranks with 8 threads\n")
+print("| run | set-up before the first SCF step (s) | all exchange matrices (s) | whole run (s) | largest peak memory of one rank (GiB) | total energy (Ha) |\n|---|---|---|---|---|---|")
+for folder in sorted(glob.glob("one_node_runs/*")):
+    lines = gzip.open(folder + "/run.out.gz", "rt").read().splitlines()
+    time = [[float(line.split()[-1]) for line in lines if re.match(rf" {routine} +\d+ +[\d.]+ ", line)][-1]
+            for routine in ("setup_hfx_ri_rs_gamma", "exchange_matrix_gamma", "CP2K")]
+    peak = int(open(folder + "/peak_memory_KiB.txt").read())/1024**2
+    energy = [line.split()[-1] for line in lines if "ENERGY| Total FORCE_EVAL" in line][-1]
+    print(f"| {os.path.basename(folder)} | {time[0]:.1f} | {time[1]:.1f} | {time[2]:.1f} | {peak:.2f} | {float(energy):.8f} |")
